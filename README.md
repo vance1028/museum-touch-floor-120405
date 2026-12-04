@@ -23,3 +23,4 @@
 - `loadSample`。surface、zone、padRevision、profile、contactMm2、loadN、pressureKPa、neighborKPa 和 atMs。neighborKPa 按同一台面区编号，是本区激励对邻区额外增加的负载。未列出的邻区在该次载荷下取 0 至 0.15 kPa。台架各触摸区面积不交叠，需在 adjacent 指明相接，参与同段的各触摸区叠加邻区载荷后仍须符合展项区间。
 - `config`。surface、profile、padRevision、rev 和 appliedMs 表示已真正启用的配置。
 - `touch`。surface、zones、localTicket、configRev、phase 和 intervalMs，来源于接触端已有历史或现场操作。
+
