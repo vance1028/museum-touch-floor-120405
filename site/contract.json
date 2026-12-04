@@ -1,0 +1,81 @@
+{
+  "surfaces": {
+    "vibe": {
+      "zones": [
+        "v1",
+        "v2",
+        "v3"
+      ],
+      "settingsSlots": 2,
+      "loadMs": 4600
+    },
+    "press": {
+      "zones": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "settingsSlots": 3,
+      "loadMs": 7600
+    }
+  },
+  "zonesMm2": {
+    "v1": 2200,
+    "v2": 2400,
+    "v3": 2500,
+    "p1": 1800,
+    "p2": 2100,
+    "p3": 2500,
+    "p4": 2700
+  },
+  "exhibits": {
+    "wood": {
+      "minAreaMm2": 4300,
+      "loadN": [
+        1.2,
+        3.5
+      ],
+      "pressureKPa": [
+        1.6,
+        5.8
+      ],
+      "steps": [
+        "edge",
+        "whole"
+      ]
+    },
+    "stone": {
+      "minAreaMm2": 6400,
+      "loadN": [
+        2.2,
+        4.3
+      ],
+      "pressureKPa": [
+        3.4,
+        6.9
+      ],
+      "steps": [
+        "left",
+        "right",
+        "whole"
+      ]
+    }
+  },
+  "equivalence": {
+    "wood": [
+      "vibe",
+      "press"
+    ],
+    "stone": [
+      "press"
+    ]
+  },
+  "operatorSetupMs": 5500,
+  "types": [
+    "pad",
+    "loadSample",
+    "config",
+    "touch"
+  ]
+}
