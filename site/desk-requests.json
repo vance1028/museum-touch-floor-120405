@@ -8,7 +8,8 @@
       "vibe",
       "press"
     ],
-    "waitThroughMs": 60000,
+    "earliestMs": 28000,
+    "waitThroughMs": 49000,
     "phaseLengthsMs": [
       4500,
       11500
@@ -22,7 +23,8 @@
     "acceptedSurfaces": [
       "press"
     ],
-    "waitThroughMs": 71000,
+    "earliestMs": 28000,
+    "waitThroughMs": 50000,
     "phaseLengthsMs": [
       4500,
       4500,

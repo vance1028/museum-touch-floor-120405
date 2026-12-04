@@ -1,0 +1,9 @@
+{
+  "device": "press-pad",
+  "startGeneration": 2,
+  "startCalibration": 1,
+  "startTick": 4294967190,
+  "tickStepMs": 100,
+  "channels": 3,
+  "buffers": 5
+}

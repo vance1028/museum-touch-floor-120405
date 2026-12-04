@@ -1,0 +1,9 @@
+{
+  "reader": "surface-check",
+  "locations": [
+    "vibe",
+    "press"
+  ],
+  "persistent": true,
+  "maxStored": 8
+}
