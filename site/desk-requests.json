@@ -1,0 +1,31 @@
+[
+  {
+    "atMs": 18400,
+    "group": "group-wood",
+    "exhibit": "wood",
+    "preferred": "vibe",
+    "acceptedSurfaces": [
+      "vibe",
+      "press"
+    ],
+    "waitThroughMs": 60000
+  },
+  {
+    "atMs": 18500,
+    "group": "group-stone",
+    "exhibit": "stone",
+    "preferred": "press",
+    "acceptedSurfaces": [
+      "press"
+    ],
+    "waitThroughMs": 71000
+  },
+  {
+    "atMs": 19800,
+    "requestedPad": "vibe",
+    "zones": [
+      "v2"
+    ],
+    "priorSetting": "wood-a"
+  }
+]

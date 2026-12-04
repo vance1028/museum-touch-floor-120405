@@ -29,6 +29,28 @@
     "p3": 2500,
     "p4": 2700
   },
+  "adjacent": [
+    [
+      "v1",
+      "v2"
+    ],
+    [
+      "v1",
+      "v3"
+    ],
+    [
+      "p1",
+      "p2"
+    ],
+    [
+      "p2",
+      "p3"
+    ],
+    [
+      "p3",
+      "p4"
+    ]
+  ],
   "exhibits": {
     "wood": {
       "minAreaMm2": 4300,
@@ -71,7 +93,22 @@
       "press"
     ]
   },
-  "operatorSetupMs": 5500,
+  "initialLoadToleranceN": 0.15,
+  "sharedSetupCrew": {
+    "count": 1,
+    "durationMs": 5500
+  },
+  "phaseAreasMm2": {
+    "wood": {
+      "edge": 2100,
+      "whole": 4300
+    },
+    "stone": {
+      "left": 2400,
+      "right": 2400,
+      "whole": 6400
+    }
+  },
   "types": [
     "pad",
     "loadSample",

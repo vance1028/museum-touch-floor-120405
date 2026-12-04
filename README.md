@@ -1,6 +1,6 @@
 # 触觉展台的带载标定与团组入场
 
-两种触觉台使用可更换垫片。标定表示报告载荷下的实测接触面和相邻激励，不同台面上的同一坐标彼此无关。 `site/contract.json` 为场地和设备资料，`site/capture.ndjson` 是现场接线台的合成录入记录。资料中的名称、测量值和设备标识均为合成内容。
+两种触觉台使用可更换垫片。标定表示报告载荷下的实测接触面和相邻激励，不同台面上的同一坐标彼此无关。 `site/contract.json` 为场地和设备资料，`site/capture.ndjson` 是现场接线台的合成录入记录。`site/desk-requests.json` 收录现场人员的来件，供选择相同场地的办理对象。资料中的名称、测量值和设备标识均为合成内容。
 
 ## 接线台
 
@@ -20,6 +20,6 @@
 信号包的 `device` 表示发报来源，`kind` 表示消息类别，`data` 是内容。记录中的 `arrival` 是接线台登记的到达序号。各数据时段使用从现场时基起算的毫秒，时段前闭后开。设备周期、版本和测量范围依消息内容解释。
 
 - `pad`。surface、revision、zones、atMs。revision 是台垫版本，zones 是物理上重新安装的范围。
-- `loadSample`。surface、zone、padRevision、profile、contactMm2、loadN、pressureKPa、neighborKPa 和 atMs。neighborKPa 按同一台面区编号。
+- `loadSample`。surface、zone、padRevision、profile、contactMm2、loadN、pressureKPa、neighborKPa 和 atMs。neighborKPa 按同一台面区编号，是本区激励对邻区额外增加的负载。台架各触摸区面积不交叠，需在 adjacent 指明相接，参与同段的各触摸区叠加邻区载荷后仍须符合展项区间。
 - `config`。surface、profile、padRevision、rev 和 appliedMs 表示已真正启用的配置。
 - `touch`。surface、zones、localTicket、configRev、phase 和 intervalMs，来源于接触端已有历史或现场操作。
