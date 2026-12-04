@@ -24,3 +24,9 @@
 - `config`。surface、profile、padRevision、rev 和 appliedMs 表示已真正启用的配置。
 - `touch`。surface、zones、localTicket、configRev、phase 和 intervalMs，来源于接触端已有历史或现场操作。
 
+## 多点压力台控制器
+
+`node tools/control-bench.mjs` 用 `site/actuator.json` 开启设备本机 HTTP 端口。可发送 `POST /command`，JSON 字段 `id`、`key`、`expectedBoot` 分别是本次操作编号、设备挡位以及判断依据的当前周期。`GET /state` 可读到 `now`、`boot`、`state` 和 `running`。`GET /events?after=0` 返回指定序号之后的设备事件。
+
+控制回包 202 代表受理，`applied` 表示动作实际到位。能自行退回的操作另有 `restored`。旧周期的请求、同编号的不同操作和设备忙时的新动作返回 409。同一周期中同编号原样重发保留该次已知状态。设备台架输入接受 `clock 毫秒`、`offline`、`online`、`restart` 和 `quit`，断网期间设备仍能完成已受理的动作，重新上电时未结束的操作会中断，初值见设备资料。设备只回复设置是否真实启用。接触范围与材料资格由值班台根据独立带载记录办理。
+

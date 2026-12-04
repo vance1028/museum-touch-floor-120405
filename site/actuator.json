@@ -1,0 +1,19 @@
+{
+  "device": "press",
+  "initial": "archive-demo",
+  "afterRestart": "no-profile",
+  "commands": {
+    "wood-b": {
+      "state": "wood-b",
+      "durationMs": 7600
+    },
+    "stone-c": {
+      "state": "stone-c",
+      "durationMs": 7600
+    },
+    "clear": {
+      "state": "no-profile",
+      "durationMs": 1100
+    }
+  }
+}
