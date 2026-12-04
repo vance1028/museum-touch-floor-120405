@@ -13,4 +13,4 @@
 {"arrival":13,"device":"press","kind":"loadSample","data":{"surface":"press","zone":"p3","padRevision":3,"profile":"wood-b","contactMm2":2290,"loadN":2.2,"pressureKPa":4.1,"neighborKPa":{"p4":0.2},"atMs":22000}}
 {"arrival":14,"device":"vibe","kind":"loadSample","data":{"surface":"vibe","zone":"v3","padRevision":1,"profile":"wood-a","contactMm2":2380,"loadN":2.1,"pressureKPa":3.5,"neighborKPa":{"v1":0.3},"atMs":22100}}
 {"arrival":15,"device":"vibe","kind":"loadSample","data":{"surface":"vibe","zone":"v2","padRevision":2,"profile":"wood-d","contactMm2":2310,"loadN":2.2,"pressureKPa":4.6,"neighborKPa":{"v1":0.2},"atMs":22800}}
-{"arrival":16,"device":"press","kind":"config","data":{"surface":"press","profile":"stone-c","padRevision":3,"rev":12,"appliedMs":22700}}
+{"arrival":16,"device":"press","kind":"config","data":{"surface":"press","profile":"archive-demo","padRevision":3,"rev":12,"appliedMs":22700}}

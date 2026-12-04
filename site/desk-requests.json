@@ -8,7 +8,11 @@
       "vibe",
       "press"
     ],
-    "waitThroughMs": 60000
+    "waitThroughMs": 60000,
+    "phaseLengthsMs": [
+      4500,
+      11500
+    ]
   },
   {
     "atMs": 18500,
@@ -18,7 +22,12 @@
     "acceptedSurfaces": [
       "press"
     ],
-    "waitThroughMs": 71000
+    "waitThroughMs": 71000,
+    "phaseLengthsMs": [
+      4500,
+      4500,
+      12500
+    ]
   },
   {
     "atMs": 19800,
