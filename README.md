@@ -45,3 +45,49 @@
 
 现场使用 `op: scan`、`slot`、`version` 和 `location`，离线也会执行扫描并保留证据。`op: cancel` 连同 `slot`、`version`、`boot` 用于询问撤下，已实际进入可能无法撤下。`op: audit` 加 `after` 返回实际登记、进入和撤下事件。读头只识别实际到过它的凭据。台架使用 `clock 毫秒`、`offline`、`online`、`restart`、`quit` 控制，重启是否保留凭据见设备资料。
 
+## 展项调度服务（`src/`、`bin/`、`scripts/`）
+
+在上述接线台与三台设备台架之上，新增了零依赖的 Node.js 展项调度服务，把“事实辨别 → 体验资格核对 → 排程与窗口 → 凭据/设置实际交付 → 接触段记账 → 再标定/换台/重证/交接”做成一条可每天受理的台账。`npm test` 共 28 个测试（含原有 4 个台架协议测试）全部通过；`npm run demo` 会在进程内启动四个真实台架、走完整叙事并落盘 `out/day-report.json`（40 项断言）。
+
+### 运行
+
+```bash
+npm test                 # node --test：全部单元/集成/端到端测试
+npm run demo             # 完整联调演练（真实 HTTP/TCP 台架 + 40 项断言 + out/day-report.json）
+npm run analyze         # 只做事实辨别与资格核对的中文报告（--json 输出结构化）
+npm run plan -- --now 24000   # 枚举两组排程/台面分配与当时实际窗口（--json）
+npm run serve -- --port 8787  # 柜台 HTTP API（记录型设备端口；真实设备集成见 demo/集成测试）
+node bin/dispatch.mjs analyze --site site
+```
+
+HTTP API：`GET /api/health|/api/day|/api/qualification|/api/windows?surface=press&now=24000|/api/credential/:slot`；`POST /api/intake`（受理新组别）、`/api/plan-options`、`/api/commit`（承诺方案，先过资格硬校验）、`/api/credential`（写读头）、`/api/scan`（检票）、`/api/phase`（接触段进度）、`/api/incident`、`/api/switch`（换台与段处置）、`/api/reproof`（单阶段重证）、`/api/handover`（倒班交接包）。
+
+### 模块地图
+
+- `src/meter.mjs`：独立记录器二进制解码（18 字节头 + 按通道 int16）、uint32 回绕展开、`22700ms ±90` 初锚对齐、校准码偏置修正、接触丢失段聚合。
+- `src/evidence.mjs`：接线台 17 条报文归类索引；台垫版本→重装区位跟踪；按“邻区来向”计算振子叠加；垫片换版力度迁移；跨源时间线对账。
+- `src/qualify.mjs`：体验资格引擎。连通相邻触区、实测接触面积对阶段面积、叠加后压力/负载对展项区间、当前台垫版本下的实测、独立仪表健康门、等效声明+组别接受双闸门、明确触区方案校验。
+- `src/schedule.mjs`：台面/共享布置班组（count=1, 5500ms）/已确认 workHold/执行中阶段的资源日历；forward 放置（装载 `loadMs` + 布置 `5500` 并行，体验从 `max(earliest, 装载完成, 布置完成)` 开始）；排列×台面枚举；`actualWindows` 给出柜台当时可见的可安排窗口。
+- `src/service.mjs`：`DispatchService` 仅追加台账与状态机（承诺→凭据→交付→检票→分段→事件→换台/重证→交接→新批次）。凭据发出时冻结 `coverageCommitment`，中途再标定只增修订、不改写覆盖；换台时已完成段 `preserved`、被打断段 `redo`、其余 `pending`；交接包按凭据版本解析其所属台面会话。
+- `src/devices/control.mjs`：控制端 HTTP 适配器（202/200/409 处理、同编号重发幂等、时钟驱动后以 `applied/restored` 事件确认实际到位）。
+- `src/devices/meter-client.mjs`、`reader.mjs`（TCP NDJSON 串行请求）、`feed-client.mjs`：三个真实设备协议客户端。
+- `src/devices/farm.mjs`：在进程内启动 `tools/` 四个台架并绑定真实回环端口与时钟/断网控制，供 demo 与集成测试使用。
+- `src/pipeline.mjs`、`src/server.mjs`、`bin/dispatch.mjs`、`scripts/demo-day.mjs`：分析管线、柜台 API、CLI 与端到端演练。
+- `test/`：`meter-analysis`、`qualification`、`scheduler`、`service-ledger`、`integration-farm`、`demo-e2e` 六组新增测试。
+
+### 从合成资料辨别出的事实（测试锁定）
+
+1. **仪表时间线**：三块记录同属 gen=2；首块块首 tick=4294967190 距 uint32 回绕 106ms，回绕点对齐场地约 `22806ms`，按连续时钟展开后三块块首为 `22700/23200/23600ms`（块间含 offline 与 `skip` 跨过的空白）。校准 1 无偏置；校准 2 的 `p2+2/p3-3/p4+9` 原码（≤0.18 kPa）是**传感偏移**，修正后切换前后基线连续。
+2. **局部失接触范围**：仅 `p4` 在 `23600–23800ms` 两个样点跌至近零（原始 −10/−12，校准后约 −0.02/−0.06 kPa），`23800` 起恢复到 4.2–4.8 kPa；`p2/p3` 全程正常 → 单通道、约 200ms、已恢复的局部丢失，不构成整台失效，但 `whole` 段须以当次复测为准。
+3. **垫片更换的力度迁移**：`vibe/v2` 台垫 r1→r2（`pad` 仅重装 `["v2"]`，atMs=16000）后，同一 `wood-a` 驱动在 20000ms 实测 `6.2 kPa / 接触 950mm²`，超出 wood 压力上限 5.8 且面积远低于阶段要求；旧组合 `{v1,v2}` 叠加来向后 v2 有效 `6.6 kPa`，整段失格。新设置 `wood-d`（22800ms）使 v2 恢复到 `4.6 kPa / 2310mm²`，可独立承担 edge 段，但不足以单独覆盖 whole(4300)，且尚无控制器 applied 配置。
+4. **振子相互影响（按邻区来向叠加）**：press `stone-c` 三通道同次自检，`{p2,p3,p4}` 整段有效压力为 p2=`4.7+1.3(p3→p2)=6.0`、p3=`5.3+0.2(p2)+0.4(p4)=5.9`、p4=`5.2+0.7(p3)=5.9`，均在 stone `[3.4,6.9]`；wood-b `{p3,p4}` 为 p3=4.2、p4=5.1，均在 wood `[1.6,5.8]`。注意 `neighborKPa` 是“本区对邻区的 outgoing”，判定某区有效力度时必须累加**其他区记录中指向本区**的条目，反向相加会误判越界。
+5. **接触区与相邻覆盖**：wood whole 需 4300mm²——press `{p3,p4}` 实测 2290+2670=4960 且相邻合格；vibe 旧 `{v1,v2}` 因 v2 新垫片失格，但检修后保留的独立相邻区 `{v1,v3}`（v1=2090、v3=2380，二者在 adjacent 中相接，叠加后 3.7/≤3.65 kPa）合计 4470 仍可承担 wood 全阶段；stone whole 需 6400mm²，唯一合格组合是 `{p2,p3,p4}`（1995+2410+2580=6985，连通链 p2-p3-p4），漏掉任一相邻区或 p4 未恢复都会使 whole 失格；p1 无任何带载实测，不能计入。
+6. **排程冲突与窗口**：`vibe` 有已确认 workHold `[21800,51000]`（roles=setup/prior-group），晚于 group-wood 的 `waitThroughMs=49000`，故 wood 在其接受时限内无法使用 vibe（即使 `{v1,v3}` 技术合格）；group-stone 只接受 press 且等效声明仅覆盖 press，其三段总长 21500，最早 28000 开始恰在 49500 结束、距 50000 时限余 500ms（与资料数值刻意对齐）。两组在 24000 决策点的 4 种排列/分配均不能让两组同时完整完成 → 服务按“最紧且无替代的 stone 优先承诺并发出凭据”，wood 走显式排队/暂停/换台路径；`actualWindows` 与 `planOptions.residualWindows` 给出当时真实剩余窗口（vibe 下一窗口起点 51000；执行中的 whole 阶段把 press 下一窗口推到 49500）。
+7. **运行期处置**：demo 与集成测试实际验证了——控制端 `stone-c` 命令 202 受理后断网、推进台架时钟，设备仍以完成时刻 26100ms 回报 `applied` 且 `/state=stone-c`；读头在离线时 `scan` 仍返回 `entered` 并可在重连后 `audit` 见证；中途 p4 再标定不改变已冻结覆盖；修复后仅重证 `whole` 一段时，left/right 作为保留段、组从 whole 的 `resumable` 状态继续；换台时 wood 的 vibe `edge` 段跨台保留、`whole` 在 press 以新凭据 v2 重做并再次真实交付 wood-b（applied@81200）；倒班交接包沿 stone 凭据解释 press/stone-c 实际装载与三段覆盖，并据此受理 group-next。
+
+### 设计约定
+
+- 所有业务时刻为场地时基毫秒整数，区间前闭后开；设备台架各自的虚拟时钟/仪表 tick 与场地时基通过锚点和事件时刻对账，不把 arrival 序号当事件时间，也不把一个端的在线状态当作另一个端的结果。
+- 资格结论只来自 `site/` 资料与独立记录器实测；设备是否“真正装载某版设置”以控制端 `applied/restored` 事件或接线台 `config` 记录为准，未确认前阶段不得开始。
+- 服务不依赖任何第三方包，仅使用 Node 22.14+/24 内置模块；测试用 `node:test`，可直接被 `npm test` 发现。
+

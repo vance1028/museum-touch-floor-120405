@@ -7,6 +7,10 @@
   },
   "scripts": {
     "test": "node --test",
-    "feed": "node tools/device-feed.mjs"
+    "feed": "node tools/device-feed.mjs",
+    "demo": "node scripts/demo-day.mjs",
+    "analyze": "node bin/dispatch.mjs analyze",
+    "plan": "node bin/dispatch.mjs plan",
+    "serve": "node bin/dispatch.mjs serve"
   }
 }
